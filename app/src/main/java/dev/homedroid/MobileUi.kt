@@ -415,8 +415,9 @@ class MobileUi(val activity: Activity) {
 
     fun card(kind: CardKind = CardKind.Filled, color: Int? = null, padding: Int = Space.LG, radius: Int = Shape.XL - 4): LinearLayout = column().apply {
         val fill = color ?: when (kind) { CardKind.Filled -> containerColor; CardKind.Outlined -> p.background; CardKind.Elevated -> p.surfaceLow }
-        background = shape(fill, radius, if (kind == CardKind.Outlined) p.outlineVariant else null)
-        if (kind == CardKind.Elevated) elevation = dpf(2f)
+        val edge = if (kind == CardKind.Outlined) p.outlineVariant else p.alpha(Color.WHITE, if (p.dark) 0.08f else 0.7f)
+        background = shape(fill, radius, edge)
+        if (kind != CardKind.Outlined) elevation = dpf(if (kind == CardKind.Elevated) 3f else 2f)
         setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         layoutParams = lp(bottom = Space.MD)
     }
@@ -604,7 +605,7 @@ class MobileUi(val activity: Activity) {
         minHeight = dp(48); setPadding(dp(if (icon != null) 8 else 16), 0, dp(16), 0)
         val inset = dp(8)
         background = RippleDrawable(ColorStateList.valueOf(p.alpha(p.onSurface, 0.12f)),
-            InsetDrawable(shape(Color.TRANSPARENT, Shape.SM, p.outlineVariant), 0, inset, 0, inset),
+            InsetDrawable(shape(p.surfaceLow, Shape.SM, p.outlineVariant), 0, inset, 0, inset),
             InsetDrawable(shape(Color.WHITE, Shape.SM), 0, inset, 0, inset))
         if (icon != null) {
             compoundDrawablePadding = dp(8)
@@ -648,9 +649,9 @@ class MobileUi(val activity: Activity) {
 
     /** A status pill: a coloured dot and a short label on a tonal container. */
     fun pill(value: String = "", tone: Tone = Tone.Neutral): Pill {
-        val bg = shape(containerOf(tone), Shape.FULL)
+        val bg = shape(containerOf(tone), Shape.FULL, p.alpha(Color.WHITE, if (p.dark) 0.08f else 0.55f))
         val dot = oval(accentOf(tone))
-        val v = row().apply { background = bg; setPadding(dp(10), dp(4), dp(12), dp(4)) }
+        val v = row().apply { background = bg; elevation = dpf(1f); setPadding(dp(10), dp(4), dp(12), dp(4)) }
         v.addView(View(activity).apply { background = dot; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, lp(dp(8), dp(8), end = 6))
         val label = text(value, TypeStyle.LabelMedium, onContainerOf(tone)).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         v.addView(label)
@@ -800,7 +801,7 @@ class MobileUi(val activity: Activity) {
     private fun fieldBackground(error: Boolean) = StateListDrawable().apply {
         val base = p.surfaceHighest
         addState(intArrayOf(android.R.attr.state_focused), shape(base, Shape.MD, if (error) p.error else p.primary, 2f))
-        addState(intArrayOf(), shape(base, Shape.MD, if (error) p.error else null, 2f))
+        addState(intArrayOf(), shape(base, Shape.MD, if (error) p.error else p.outlineVariant, 1f))
     }
 
     /** A filled text field with a label above and supporting or error text below. */

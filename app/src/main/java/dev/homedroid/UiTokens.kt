@@ -65,7 +65,14 @@ data class Palette(
         fun create(ctx: Context, dark: Boolean, dynamic: Boolean, oled: Boolean = false): Palette {
             val base = if (dark || oled) curatedDark() else curatedLight()
             val p = if (dynamic && dynamicAvailable()) system(ctx, dark || oled, base) else base
-            return if (oled) oledBlack(p) else p
+            // Keep a neutral silver canvas while honoring the user's dynamic accent choice.
+            val silver = p.copy(
+                background = base.background, surfaceLowest = base.surfaceLowest, surfaceLow = base.surfaceLow,
+                surfaceContainer = base.surfaceContainer, surfaceHigh = base.surfaceHigh, surfaceHighest = base.surfaceHighest,
+                onSurface = base.onSurface, onSurfaceVariant = base.onSurfaceVariant,
+                outline = base.outline, outlineVariant = base.outlineVariant,
+            )
+            return if (oled) oledBlack(silver) else silver
         }
 
         /**
@@ -88,30 +95,30 @@ data class Palette(
 
         private fun curatedDark() = Palette(
             dark = true,
-            background = c("#0E1415"), surfaceLowest = c("#090F10"), surfaceLow = c("#161D1E"),
-            surfaceContainer = c("#1A2122"), surfaceHigh = c("#242B2C"), surfaceHighest = c("#2F3637"),
-            onSurface = c("#DEE4E3"), onSurfaceVariant = c("#BEC9C6"), outline = c("#889390"), outlineVariant = c("#3F4947"),
-            primary = c("#7DD8C0"), onPrimary = c("#00382D"), primaryContainer = c("#005142"), onPrimaryContainer = c("#99F5DB"),
-            secondary = c("#B1CCC3"), secondaryContainer = c("#334B44"), onSecondaryContainer = c("#CDE8DF"),
+            background = c("#10141A"), surfaceLowest = c("#151B23"), surfaceLow = c("#1B222B"),
+            surfaceContainer = c("#232B35"), surfaceHigh = c("#2B3540"), surfaceHighest = c("#35414E"),
+            onSurface = c("#F2F5F7"), onSurfaceVariant = c("#C4CED7"), outline = c("#AEB8C3"), outlineVariant = c("#38424E"),
+            primary = c("#C5D3DF"), onPrimary = c("#10141A"), primaryContainer = c("#33485A"), onPrimaryContainer = c("#E5EFF6"),
+            secondary = c("#AEBCC8"), secondaryContainer = c("#35424E"), onSecondaryContainer = c("#E6EDF2"),
             tertiary = c("#A9CBE5"), tertiaryContainer = c("#284B61"), onTertiaryContainer = c("#C8E6FF"),
             error = c("#FFB4AB"), onError = c("#690005"), errorContainer = c("#93000A"), onErrorContainer = c("#FFDAD6"),
             success = c("#86D993"), successContainer = c("#0F5223"), onSuccessContainer = c("#A2F5AD"),
             warning = c("#F5BF6B"), warningContainer = c("#5C4300"), onWarningContainer = c("#FFDEA8"),
-            inverseSurface = c("#DEE4E3"), inverseOnSurface = c("#2B3231"), inversePrimary = c("#006B58"),
+            inverseSurface = c("#F2F5F7"), inverseOnSurface = c("#303944"), inversePrimary = c("#40586C"),
         )
 
         private fun curatedLight() = Palette(
             dark = false,
-            background = c("#F5FAF8"), surfaceLowest = c("#FFFFFF"), surfaceLow = c("#EFF5F2"),
-            surfaceContainer = c("#E9EFEC"), surfaceHigh = c("#E3EAE7"), surfaceHighest = c("#DEE4E1"),
-            onSurface = c("#171D1C"), onSurfaceVariant = c("#3F4947"), outline = c("#6F7977"), outlineVariant = c("#BEC9C6"),
-            primary = c("#006B58"), onPrimary = c("#FFFFFF"), primaryContainer = c("#9EF2DA"), onPrimaryContainer = c("#002019"),
-            secondary = c("#4A635C"), secondaryContainer = c("#CDE8DF"), onSecondaryContainer = c("#06201A"),
+            background = c("#E4E8ED"), surfaceLowest = c("#F7F8FA"), surfaceLow = c("#F1F3F6"),
+            surfaceContainer = c("#EEF1F4"), surfaceHigh = c("#E9EDF2"), surfaceHighest = c("#E1E6EC"),
+            onSurface = c("#303944"), onSurfaceVariant = c("#536170"), outline = c("#687787"), outlineVariant = c("#C3CBD4"),
+            primary = c("#40586C"), onPrimary = c("#FFFFFF"), primaryContainer = c("#D3DFE8"), onPrimaryContainer = c("#223545"),
+            secondary = c("#526574"), secondaryContainer = c("#DCE4EA"), onSecondaryContainer = c("#283845"),
             tertiary = c("#42637A"), tertiaryContainer = c("#C8E6FF"), onTertiaryContainer = c("#001E2F"),
             error = c("#BA1A1A"), onError = c("#FFFFFF"), errorContainer = c("#FFDAD6"), onErrorContainer = c("#410002"),
             success = c("#1B6D2F"), successContainer = c("#A4F4AE"), onSuccessContainer = c("#002109"),
             warning = c("#7C5800"), warningContainer = c("#FFDEA8"), onWarningContainer = c("#271900"),
-            inverseSurface = c("#2B3231"), inverseOnSurface = c("#ECF2EF"), inversePrimary = c("#7DD8C0"),
+            inverseSurface = c("#303944"), inverseOnSurface = c("#F1F3F6"), inversePrimary = c("#C5D3DF"),
         )
 
         /**

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Homedroid</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.png">
 <script data-theme-init>/* Paint the saved theme before first render; the Appearance script applies everything else. */
 try {
   const d = document.documentElement; let p = {}; try { p = JSON.parse(localStorage.getItem('hd.prefs')) || {}; } catch (e) {}
@@ -33,6 +33,7 @@ try {
 }
 /* Themes. Every theme sets the same tokens; everything else is derived below. Add a theme: copy a block, add it to SKINS in the Layout script. */
 :root, [data-skin] {
+  --raised: var(--surface);
   --hover: color-mix(in srgb, var(--text) 8%, var(--surface));
   --accent-2: color-mix(in srgb, var(--accent) 80%, var(--text));
   --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
@@ -41,8 +42,8 @@ try {
   --k-audio-bg: color-mix(in srgb, var(--k-audio) 14%, var(--surface)); --k-archive-bg: color-mix(in srgb, var(--k-archive) 14%, var(--surface));
   --chart-1: var(--accent); --chart-2: var(--ok); --chart-3: var(--warn); --chart-4: var(--bad);
 }
-:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fafbfc; --line: #e3e6eb; --line-2: #7d879a; --text: #15171c; --text-2: #4b5261; --muted: #596375; --accent: #4f46e5; --on-accent: #ffffff; --ok: #137035; --warn: #a84b08; --bad: #c62828; --on-danger: #ffffff; --code: #f1f3f6; --term-bg: #16181d; --term-fg: #e8eaf0; }
-[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #101114; --surface: #18191e; --surface-2: #1e2026; --line: #30333d; --line-2: #6b7485; --text: #f0f1f5; --text-2: #b4bac6; --muted: #a0a8b8; --accent: #a6a2ff; --on-accent: #0a0d14; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --on-danger: #101114; --code: #10131a; --term-bg: #101114; --term-fg: #f0f1f5; }
+:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #e4e8ed; --surface: #f1f3f6; --surface-2: #e9edf2; --raised: #f7f8fa; --line: #c9d0d9; --line-2: #778493; --text: #303944; --text-2: #536170; --muted: #596777; --accent: #40586c; --on-accent: #ffffff; --ok: #137035; --warn: #934005; --bad: #b51f1f; --on-danger: #ffffff; --code: #e4e9ee; --term-bg: #16181d; --term-fg: #e8eaf0; }
+[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #10141a; --surface: #1b222b; --surface-2: #232b35; --raised: #232b35; --line: #38424e; --line-2: #8693a2; --text: #f2f5f7; --text-2: #c4ced7; --muted: #aeb8c3; --accent: #c5d3df; --on-accent: #10141a; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --on-danger: #10141a; --code: #151b23; --term-bg: #10141a; --term-fg: #f2f5f7; }
 [data-skin="oled"] { color-scheme: dark; --bg: #000000; --surface: #0b0b0d; --surface-2: #111114; --line: #25262c; --line-2: #6c6f7a; --text: #e8e9ee; --text-2: #aeb2bd; --muted: #9a9fac; --accent: #8cb4ff; --on-accent: #000000; --ok: #4ade80; --warn: #fbbf24; --bad: #ff7b7b; --on-danger: #000000; --code: #050506; --term-bg: #000000; --term-fg: #e8e9ee; }
 [data-skin="midnight"] { color-scheme: dark; --bg: #0a0f1f; --surface: #111a33; --surface-2: #16213f; --line: #26335a; --line-2: #6c7ba6; --text: #e9eeff; --text-2: #b3bfe0; --muted: #9eacd1; --accent: #7fa6ff; --on-accent: #06102a; --ok: #5be0a0; --warn: #ffc24d; --bad: #ff8585; --on-danger: #0a0f1f; --code: #0b1226; --term-bg: #0a0f1f; --term-fg: #e9eeff; }
 [data-skin="forest"] { color-scheme: dark; --bg: #0d1411; --surface: #141f1a; --surface-2: #19281f; --line: #28392f; --line-2: #6d8a78; --text: #e8f2ec; --text-2: #b0c6b8; --muted: #9bb2a3; --accent: #6fdc9a; --on-accent: #06180e; --ok: #6fdc9a; --warn: #f2c04b; --bad: #ff8a80; --on-danger: #0d1411; --code: #0a100d; --term-bg: #0a100d; --term-fg: #e8f2ec; }
@@ -54,8 +55,8 @@ try {
 [data-skin="contrast-light"] { color-scheme: light; --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f3f3; --line: #505050; --line-2: #303030; --text: #000000; --text-2: #1a1a1a; --muted: #333333; --accent: #0030c8; --on-accent: #ffffff; --ok: #00601f; --warn: #7a3f00; --bad: #a40000; --on-danger: #ffffff; --code: #eeeeee; --term-bg: #000000; --term-fg: #ffffff; }
 [data-skin="terminal"] { color-scheme: dark; --bg: #050a06; --surface: #0a120c; --surface-2: #0e1a10; --line: #1d3a22; --line-2: #4f8a5b; --text: #b9f5c4; --text-2: #8fd69d; --muted: #78bd86; --accent: #3dff7f; --on-accent: #031208; --ok: #3dff7f; --warn: #e8d44d; --bad: #ff7a6e; --on-danger: #050a06; --code: #040804; --term-bg: #030703; --term-fg: #b9f5c4; }
 [data-skin="lavender"] { color-scheme: light; --bg: #f4f1fb; --surface: #ffffff; --surface-2: #faf8ff; --line: #e2dcf2; --line-2: #8479a6; --text: #1f1a33; --text-2: #4d4668; --muted: #5f5880; --accent: #6a43d8; --on-accent: #ffffff; --ok: #177a46; --warn: #a1520a; --bad: #c0263c; --on-danger: #ffffff; --code: #eeeaf8; --term-bg: #1f1a33; --term-fg: #f1eefc; }
-:root, [data-skin="homedroid-light"], [data-skin="paper"], [data-skin="solar"], [data-skin="contrast-light"], [data-skin="lavender"] { --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); --pop: 0 12px 32px rgba(16,24,40,.16); --k-video: #7c3aed; --k-image: #137035; --k-audio: #8c5300; --k-archive: #b3261e; }
-[data-skin="homedroid-dark"], [data-skin="oled"], [data-skin="midnight"], [data-skin="forest"], [data-skin="ember"], [data-skin="nordic"], [data-skin="contrast-dark"], [data-skin="terminal"] { --shadow: none; --pop: 0 12px 32px rgba(0,0,0,.5); --k-video: #a78bfa; --k-image: #4ade80; --k-audio: #fbbf24; --k-archive: #f87171; }
+:root, [data-skin="homedroid-light"], [data-skin="paper"], [data-skin="solar"], [data-skin="contrast-light"], [data-skin="lavender"] { --shadow: 3px 4px 8px rgba(103,116,131,.16), inset 0 1px 0 rgba(255,255,255,.85); --control-shadow: 0 2px 4px rgba(103,116,131,.14), inset 0 1px 0 rgba(255,255,255,.8); --inset-shadow: inset 0 1px 3px rgba(103,116,131,.1); --capsule-shadow: 0 2px 4px rgba(15,23,42,.09), inset 0 1px 1px rgba(255,255,255,.55); --pop: 0 12px 32px rgba(16,24,40,.16); --k-video: #7c3aed; --k-image: #137035; --k-audio: #8c5300; --k-archive: #b3261e; }
+[data-skin="homedroid-dark"], [data-skin="oled"], [data-skin="midnight"], [data-skin="forest"], [data-skin="ember"], [data-skin="nordic"], [data-skin="contrast-dark"], [data-skin="terminal"] { --shadow: 3px 4px 8px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.045); --control-shadow: 0 2px 4px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.06); --inset-shadow: inset 0 1px 3px rgba(0,0,0,.2); --capsule-shadow: 0 2px 4px rgba(0,0,0,.16), inset 0 1px 1px rgba(255,255,255,.09); --pop: 0 12px 32px rgba(0,0,0,.5); --k-video: #a78bfa; --k-image: #4ade80; --k-audio: #fbbf24; --k-archive: #f87171; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: calc(14px * var(--fs)); line-height: var(--lh); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
@@ -110,14 +111,14 @@ h2 { font-size: calc(12px * var(--fs)); font-weight: 650; color: var(--muted); t
 @media (max-width: 480px) { .top .brand img { display: none; } .top .nodesel { max-width: 100px; } }
 
 /* Building blocks */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
 .pad { padding: 16px; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .grow { flex: 1; min-width: 0; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-weight: 550; font-size: calc(13.5px * var(--fs)); cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s, color .12s; text-decoration: none !important; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--raised); color: var(--text); font-weight: 550; font-size: calc(13.5px * var(--fs)); cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s, color .12s; text-decoration: none !important; box-shadow: var(--control-shadow); }
 .btn:hover { background: var(--hover); }
 .btn:active { transform: translateY(.5px); }
 .btn:disabled { opacity: .5; cursor: default; pointer-events: none; }
@@ -127,7 +128,7 @@ h2 { font-size: calc(12px * var(--fs)); font-weight: 650; color: var(--muted); t
 .btn.danger.solid { background: var(--bad); border-color: var(--bad); color: #fff; }
 .btn.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 .btn.warn:hover { background: color-mix(in srgb, var(--warn) 20%, var(--surface)); }
-.btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); box-shadow: none; }
 .btn.ghost:hover { background: var(--hover); color: var(--text); }
 .btn.ghost.danger { color: var(--bad); }
 .btn.icon { width: 34px; padding: 0; }
@@ -139,7 +140,7 @@ h2 { font-size: calc(12px * var(--fs)); font-weight: 650; color: var(--muted); t
 .section-head h2 { margin: 0; }
 .section-head .acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-.badge { display: inline-flex; align-items: center; gap: 6px; height: 21px; padding: 0 8px; border-radius: 99px; font-size: calc(12px * var(--fs)); font-weight: 550; background: var(--code); color: var(--muted); white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 21px; padding: 0 8px; border-radius: 999px; font-size: calc(12px * var(--fs)); font-weight: 550; background: var(--code); color: var(--muted); white-space: nowrap; }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge.plain::before { display: none; }
 .badge.running { background: var(--ok-soft); color: var(--ok); }
@@ -157,6 +158,7 @@ h2 { font-size: calc(12px * var(--fs)); font-weight: 650; color: var(--muted); t
 .switch:disabled { opacity: .5; cursor: default; }
 
 input, select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 7px 10px; min-height: 36px; transition: border-color .12s, box-shadow .12s; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { box-shadow: var(--inset-shadow); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; accent-color: var(--accent); margin: 0; flex: none; }
 label.field { display: flex; flex-direction: column; gap: 5px; font-size: calc(12.5px * var(--fs)); font-weight: 550; color: var(--text-2); }
@@ -229,7 +231,8 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .mod-res .lvl.high { color: var(--bad, #dc2626); }
 .mod-res small { flex-basis: 100%; color: var(--muted); font-size: calc(11.5px * var(--fs)); line-height: 1.45; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 5px; font-size: calc(12px * var(--fs)); color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; max-width: 100%; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: calc(12px * var(--fs)); color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; max-width: 100%; }
+.badge, .chip, .fchips button, .kchip, .rtype { box-shadow: var(--capsule-shadow); }
 .chip svg.i { width: 13px; height: 13px; }
 .mod-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; min-height: 34px; }
 .mod-foot .btn.ghost:not(.icon) { padding: 0 8px; }
@@ -969,7 +972,7 @@ textarea.jsoned { min-height: 220px; resize: vertical; white-space: pre; overflo
 .iconpick button:hover { border-color: var(--accent); }
 .iconpick button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .keychips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; align-items: center; }
-.kchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; background: var(--surface-2); font: 600 calc(12.5px * var(--fs)) var(--font-mono); }
+.kchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 999px; background: var(--surface-2); font: 600 calc(12.5px * var(--fs)) var(--font-mono); }
 .kchip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
 .recorder { padding: 14px; text-align: center; border: 2px dashed var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); font-weight: 650; outline: none; }
 .seqsteps { display: flex; flex-direction: column; gap: 10px; }
@@ -1029,7 +1032,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ba
 .dnsrec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .dnsrec.wide { grid-column: 1 / -1; }
 .dnsrec.pend { border-style: dashed; border-color: var(--line-2); }
-.rtype { display: inline-grid; place-items: center; min-width: 44px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font: 700 calc(11.5px * var(--fs)) var(--font-mono); letter-spacing: .04em; flex: none; }
+.rtype { display: inline-grid; place-items: center; min-width: 44px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 700 calc(11.5px * var(--fs)) var(--font-mono); letter-spacing: .04em; flex: none; }
 .chk-head { padding: 10px 16px; font-weight: 650; background: var(--surface-2); border-bottom: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
 .chk { display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .chk-head + .chk { border-top: 0; }
@@ -1137,7 +1140,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
 
 <div id="loginView" class="login hidden">
   <form class="card" id="loginForm">
-    <div class="brand"><img src="/favicon.svg" alt="">Homedroid</div>
+    <div class="brand"><img src="/favicon.png" alt="">Homedroid</div>
     <div class="muted">Enter the dashboard password shown in the Homedroid app on your phone.</div>
     <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
     <div id="loginError" class="hint" style="color:var(--bad)"></div>
@@ -1148,7 +1151,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
 <div id="appView" class="shell hidden">
   <button id="navBackdrop" class="nav-backdrop" aria-label="Close navigation" tabindex="-1" hidden></button>
   <aside class="side" id="sidebar" aria-label="Main navigation" tabindex="-1">
-    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">Homedroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="brand"><img src="/favicon.png" alt=""><span class="brand-name">Homedroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
     <label class="nodesel hidden" data-nodewrap><span class="sr">Phone</span><select data-nodesel aria-label="Phone to manage"></select></label>
     <nav class="nav" aria-label="Sections">
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
@@ -1204,7 +1207,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
   </aside>
   <header class="top">
     <button class="btn ghost icon" id="navToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-    <div class="brand"><img src="/favicon.svg" alt="">Homedroid</div>
+    <div class="brand"><img src="/favicon.png" alt="">Homedroid</div>
     <button class="btn ghost icon" id="sidebarCollapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
     <span class="context-label">Workspace <b>/</b></span>
     <label class="nodesel hidden" data-nodewrap><select data-nodesel aria-label="Phone to manage"></select></label>
@@ -1830,8 +1833,8 @@ addEventListener('scroll', closeMenu, true);
 // tests/dashboard-prefs.test.cjs can run it on its own. Rendering is in "Appearance" below.
 const PREFS_V = 1, PREFS_MAX_BYTES = 256 * 1024;
 const SKINS = [
-  {id: 'homedroid-dark', name: 'Homedroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
-  {id: 'homedroid-light', name: 'Homedroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
+  {id: 'homedroid-dark', name: 'Homedroid Dark', dark: true, bg: '#10141a', surface: '#1b222b', text: '#f2f5f7', accent: '#c5d3df'},
+  {id: 'homedroid-light', name: 'Homedroid Light', dark: false, bg: '#e4e8ed', surface: '#f1f3f6', text: '#303944', accent: '#40586c'},
   {id: 'oled', name: 'OLED Black', dark: true, bg: '#000000', surface: '#0b0b0d', text: '#e8e9ee', accent: '#8cb4ff'},
   {id: 'midnight', name: 'Midnight Blue', dark: true, bg: '#0a0f1f', surface: '#111a33', text: '#e9eeff', accent: '#7fa6ff'},
   {id: 'forest', name: 'Forest', dark: true, bg: '#0d1411', surface: '#141f1a', text: '#e8f2ec', accent: '#6fdc9a'},
@@ -4645,7 +4648,7 @@ const PAINT = {
     settings: w => `<label class="check"><input type="checkbox" name="seconds" style="width:auto"${w.cfg.seconds ? ' checked' : ''}> Show seconds</label>`, read: f => ({seconds: f.seconds.checked})},
   notes: {shell: w => w.cfg.text ? `<div class="wnotes">${miniMd(w.cfg.text)}</div>` : '<div class="hint">Empty note. Use the settings button in edit mode to write one. Markdown-lite: **bold**, *italic*, `code`, - lists, # headings.</div>', paint() {},
     settings: w => `<label class="field">Note<textarea name="text" rows="8" maxlength="8000" spellcheck="true">${esc(w.cfg.text)}</textarea><span class="hint">Supports **bold**, *italic*, \`code\`, - lists, # headings and [links](https://…).</span></label>`, read: f => ({text: f.text.value})},
-  links: {shell: w => w.cfg.links.length ? `<div class="wlinks">${w.cfg.links.map(l => { let same = false; try { same = new URL(l.url).origin === location.origin; } catch (e) {} const label = l.label || new URL(l.url).hostname; return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${same ? `<img src="${esc(new URL('/favicon.ico', l.url).href)}" alt="" width="24" height="24" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:${JSON.stringify(label[0].toUpperCase()).replace(/</g, '\\u003c')}}))">` : `<span class="av">${esc(label[0].toUpperCase())}</span>`}<span class="ellipsis">${esc(label)}</span></a>`; }).join('')}</div>` : '<div class="hint">No links yet. Add some from the settings button in edit mode.</div>', paint() {},
+  links: {shell: w => w.cfg.links.length ? `<div class="wlinks">${w.cfg.links.map(l => { let same = false; try { same = new URL(l.url).origin === location.origin; } catch (e) {} const label = l.label || new URL(l.url).hostname; return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${same ? `<img src="${esc(new URL('/favicon.png', l.url).href)}" alt="" width="24" height="24" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:${JSON.stringify(label[0].toUpperCase()).replace(/</g, '\\u003c')}}))">` : `<span class="av">${esc(label[0].toUpperCase())}</span>`}<span class="ellipsis">${esc(label)}</span></a>`; }).join('')}</div>` : '<div class="hint">No links yet. Add some from the settings button in edit mode.</div>', paint() {},
     settings: w => `<label class="field">Links, one per line: Name | https://address<textarea name="links" rows="7" spellcheck="false" placeholder="Router | http://192.168.1.1">${esc(w.cfg.links.map(l => `${l.label} | ${l.url}`).join('\n'))}</textarea></label>`,
     read: f => ({links: f.links.value.split('\n').map(l => { const i = l.indexOf('|'); return i < 0 ? {label: '', url: l.trim()} : {label: l.slice(0, i).trim(), url: l.slice(i + 1).trim()}; }).filter(l => l.url)})},
   embed: {shell: w => w.cfg.url ? `<iframe class="wembed" data-wembed src="${esc(w.cfg.url)}" title="${esc(wTitle(w))}" style="height:${w.cfg.height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="wnote" data-embednote><a href="${esc(w.cfg.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab ${icon('external')}</a></div>` : '<div class="hint">Enter the address of a local web app (for example a Home Assistant or AdGuard page) in the settings.</div>', paint() {},

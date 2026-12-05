@@ -28,6 +28,8 @@ test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unkno
   const f = await fixture(t);
   const page = await fetch(f.base); assert.equal(page.status, 200); assert.equal(page.headers.get('content-security-policy'), CSP); assert.match(await page.text(), /How to add a page/);
   const font = await fetch(f.base + '/vendor/JetBrainsMono-Regular.woff2'); assert.equal(font.status, 200); assert.equal(font.headers.get('content-type'), 'font/woff2');
+  const favicon = await fetch(f.base + '/favicon.png'); assert.equal(favicon.status, 200); assert.equal(favicon.headers.get('content-type'), 'image/png');
+  assert.deepEqual(Buffer.from(await favicon.arrayBuffer()).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.equal((await f.request('status', 'GET', undefined, false)).status, 401);
   assert.equal((await f.request('login', 'POST', {password: 'wrong'}, false)).status, 401);
   const login = await f.request('login', 'POST', {password: 'demo'}, false); assert.equal(login.status, 200);

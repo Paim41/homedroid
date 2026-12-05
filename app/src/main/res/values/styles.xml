@@ -4,23 +4,23 @@
          the screens then draw edge to edge and apply dynamic colour themselves. -->
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#006B58</item>
-        <item name="android:colorControlActivated">#006B58</item>
+        <item name="android:colorAccent">#40586C</item>
+        <item name="android:colorControlActivated">#40586C</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#F5FAF8</item>
-        <item name="android:navigationBarColor">#E9EFEC</item>
+        <item name="android:statusBarColor">#E4E8ED</item>
+        <item name="android:navigationBarColor">#EEF1F4</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#F5FAF8</item>
+        <item name="android:windowBackground">#E4E8ED</item>
     </style>
     <style name="AppThemeDark" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#7DD8C0</item>
-        <item name="android:colorControlActivated">#7DD8C0</item>
-        <item name="android:statusBarColor">#0E1415</item>
-        <item name="android:navigationBarColor">#1A2122</item>
+        <item name="android:colorAccent">#C5D3DF</item>
+        <item name="android:colorControlActivated">#C5D3DF</item>
+        <item name="android:statusBarColor">#10141A</item>
+        <item name="android:navigationBarColor">#1B222B</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#0E1415</item>
+        <item name="android:windowBackground">#10141A</item>
     </style>
     <style name="WidgetLabel">
         <item name="android:layout_width">match_parent</item>

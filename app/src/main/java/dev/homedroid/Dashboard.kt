@@ -95,9 +95,9 @@ class Dashboard(private val ctx: Context) {
             "/share/app.js" -> return Response(200, shareScript, "text/javascript; charset=utf-8", DirectShare.PAGE_HEADERS)
         }
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) return page(r)
-        if (r.method == "GET" && r.path == "/favicon.svg") {
-            val svg = ctx.assets.open("favicon.svg").use { it.readBytes() }
-            return Response(200, svg, "image/svg+xml", mapOf("Cache-Control" to "max-age=86400"))
+        if (r.method == "GET" && r.path == "/favicon.png") {
+            val png = ctx.assets.open("favicon.png").use { it.readBytes() }
+            return Response(200, png, "image/png", mapOf("Cache-Control" to "max-age=86400"))
         }
         if (r.method == "GET" && r.path.startsWith("/vendor/")) return vendor(r)
         if (r.method == "GET" && r.path.startsWith("/guides/")) return pngAsset("guides", r.path.removePrefix("/guides/"))
