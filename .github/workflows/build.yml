@@ -162,7 +162,7 @@ jobs:
           printf '%s\n' "$report"
           expected='F9:14:42:17:C7:A0:BF:51:6F:03:CD:E4:82:10:4E:13:A4:0C:D5:93:93:21:91:8D:76:A7:8E:2A:C7:36:A7:2B'
           expected=$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          actual=$(printf '%s\n' "$report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')
+          actual=$(printf '%s\n' "$report" | sed -nE 's/^(V[0-9.]+ )?Signer( #[0-9]+)? certificate SHA-256 digest: ([[:xdigit:]]{64})[[:space:]]*$/\3/p' | tr '[:upper:]' '[:lower:]' | sort -u)
           if [[ "$actual" != "$expected" ]]; then
             echo 'FAIL: APK signing certificate mismatch' >&2
             exit 1
