@@ -1,33 +1,39 @@
 name: Build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      build_windows:
+        description: 'Also build Windows Desktop Companion'
+        required: false
+        type: boolean
+        default: false
 
-# A newer push to the same PR supersedes the running build; main keeps every run.
+permissions:
+  contents: read
+
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 env:
   NDK_VERSION: 30.0.16248370
-  ABIS: ${{ github.event_name == 'workflow_dispatch' && 'arm64-v8a' || 'arm64-v8a armeabi-v7a' }}
+  ABIS: arm64-v8a
 
 jobs:
-  # Tests and lint need no native binaries, so they run beside the APK build.
   checks:
+    if: github.repository == 'Paim41/homedroid' && github.ref == 'refs/heads/custom-icon-clay-v1'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # Dashboard behaviour and the media-stack helper (needs sh, curl and jq, all on the runner).
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -35,21 +41,49 @@ jobs:
       - name: Dashboard and helper tests
         run: node --test tests/*.test.cjs
 
-      # Caches the Gradle distribution, dependencies and build cache (written from main only).
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
 
   apk:
+    if: github.repository == 'Paim41/homedroid' && github.ref == 'refs/heads/custom-icon-clay-v1'
     runs-on: ubuntu-latest
+    environment: homedroid-signing
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
+      - name: Verify official Local AI manifest and ARM64 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/llama-runtime-arm64-v8a.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            'https://github.com/sudiptacmd/homedroid/releases/download/v0.9.8.1-beta/llama-runtime-arm64-v8a.tar.gz' \
+            --output "$runtime"
+          python3 - "$runtime" <<'PY'
+          import hashlib, json, pathlib, sys
+          manifest = json.loads(pathlib.Path('app/src/main/assets/llama-runtime.json').read_text(encoding='utf-8'))
+          expected = {
+              'file': 'llama-runtime-arm64-v8a.tar.gz',
+              'sha256': '67c6a8c4d30c1c51afb5cc1db67cd1d76599d2118aa63d9d944f14b78b8ebc29',
+              'bytes': 20047157,
+          }
+          if manifest.get('llama') != 'v0.5.0' or manifest.get('abis', {}).get('arm64-v8a') != expected:
+              sys.exit('FAIL: Local AI manifest does not match verified upstream ARM64 metadata')
+          runtime = pathlib.Path(sys.argv[1])
+          if runtime.stat().st_size != expected['bytes'] or hashlib.sha256(runtime.read_bytes()).hexdigest() != expected['sha256']:
+              sys.exit('FAIL: Official runtime size or SHA-256 mismatch')
+          print('PASS: Official Local AI manifest, runtime size and SHA-256')
+          PY
+          rm -f -- "$runtime"
 
       - uses: actions/setup-go@v5
         id: go
@@ -57,8 +91,6 @@ jobs:
           go-version: stable
           cache: false
 
-      # The built daemons, proot and ffmpeg depend only on native/, the NDK and the Go version:
-      # reuse them whole when none of those changed, and skip the NDK and the native build.
       - name: Cache native binaries
         id: native
         uses: actions/cache@v4
@@ -87,25 +119,87 @@ jobs:
         run: native/build-all.sh $ABIS
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
 
-      - name: Build APKs
-        run: ./gradlew assembleRelease
+      - name: Build APK with permanent signing key
+        shell: bash
+        env:
+          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
+          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
+          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
+          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in HOMEDROID_KEYSTORE_B64 HOMEDROID_KEYSTORE_PASSWORD HOMEDROID_KEY_ALIAS HOMEDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing signing secret: $name" >&2
+              exit 1
+            fi
+          done
+          if [[ "$HOMEDROID_KEY_ALIAS" != 'homedroid-custom' ]]; then
+            echo 'Unexpected signing key alias' >&2
+            exit 1
+          fi
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/homedroid-signing.XXXXXX.p12")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$HOMEDROID_KEYSTORE_B64" | base64 --decode > "$keystore"
+          unset HOMEDROID_KEYSTORE_B64
+          test -s "$keystore"
+          export HOMEDROID_KEYSTORE="$keystore"
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Verify APK signature and embedded Local AI manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk='app/build/outputs/apk/release/app-arm64-v8a-release.apk'
+          test -s "$apk"
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$apksigner" && test -x "$apksigner"
+          report=$("$apksigner" verify --verbose --print-certs "$apk")
+          printf '%s\n' "$report"
+          expected='F9:14:42:17:C7:A0:BF:51:6F:03:CD:E4:82:10:4E:13:A4:0C:D5:93:93:21:91:8D:76:A7:8E:2A:C7:36:A7:2B'
+          expected=$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          actual=$(printf '%s\n' "$report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')
+          if [[ "$actual" != "$expected" ]]; then
+            echo 'FAIL: APK signing certificate mismatch' >&2
+            exit 1
+          fi
+          echo 'PASS: Permanent APK signing certificate'
+          python3 - "$apk" <<'PY'
+          import json, pathlib, sys, zipfile
+          expected = json.loads(pathlib.Path('app/src/main/assets/llama-runtime.json').read_text(encoding='utf-8'))
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              actual = json.loads(apk.read('assets/llama-runtime.json'))
+              if actual != expected:
+                  sys.exit('FAIL: Packaged Local AI manifest mismatch')
+              if not any(n.startswith('lib/arm64-v8a/') and n.endswith('.so') for n in apk.namelist()):
+                  sys.exit('FAIL: ARM64 native libraries missing')
+          print('PASS: Local AI manifest and ARM64 native libraries present in APK')
+          PY
+          (cd "$(dirname "$apk")" && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")
 
       - uses: actions/upload-artifact@v4
         with:
           name: homedroid-apks
-          path: ${{ github.event_name == 'workflow_dispatch' && 'app/build/outputs/apk/release/app-arm64-v8a-release.apk' || 'app/build/outputs/apk/release/*.apk' }}
+          path: |
+            app/build/outputs/apk/release/app-arm64-v8a-release.apk
+            app/build/outputs/apk/release/app-arm64-v8a-release.apk.sha256
           if-no-files-found: error
+          retention-days: 14
 
-  # A manual run also produces the Windows companion without a tag or release upload.
   desktop-windows:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.repository == 'Paim41/homedroid' && github.ref == 'refs/heads/custom-icon-clay-v1' && inputs.build_windows
     runs-on: windows-latest
     defaults:
       run:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --workspace
       - run: cargo build --release --workspace
@@ -116,3 +210,4 @@ jobs:
             desktop/target/release/homedroid-desktop.exe
             desktop/target/release/homedroid_vcam.dll
           if-no-files-found: error
+          retention-days: 14
